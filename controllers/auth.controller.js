@@ -31,20 +31,29 @@ export const signup = async (req, res) => {
 // Login user
 export const signin = async (req, res) => {
     try {
+        console.log('Login attempt for email:', req.body.email);
+
         const user = await User.findByEmail(req.body.email);
 
         if (!user) {
+            console.log('User not found:', req.body.email);
             return res.status(404).send({
                 message: 'User not found.'
             });
         }
+
+        console.log('User found:', user.username, 'Role:', user.role);
+        console.log('Comparing passwords...');
 
         const passwordIsValid = User.comparePassword(
             req.body.password,
             user.password
         );
 
+        console.log('Password valid:', passwordIsValid);
+
         if (!passwordIsValid) {
+            console.log('Invalid password for user:', user.username);
             return res.status(401).send({
                 accessToken: null,
                 message: 'Invalid Password!'
@@ -62,6 +71,8 @@ export const signin = async (req, res) => {
             }
         );
 
+        console.log('Login successful for:', user.username);
+
         res.status(200).send({
             id: user.user_id,
             username: user.username,
@@ -70,6 +81,7 @@ export const signin = async (req, res) => {
             accessToken: token
         });
     } catch (error) {
+        console.error('Login error:', error);
         res.status(500).send({
             message: error.message
         });

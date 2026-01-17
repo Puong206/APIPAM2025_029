@@ -10,8 +10,8 @@ router.get('/search', locomotiveController.search);
 router.get('/statistics', locomotiveController.getStatistics);
 router.get('/:id', locomotiveController.findOne);
 
-// Protected routes (Admin only)
-router.post('/', [authJwt.verifyToken, authJwt.isAdmin], locomotiveController.create);
+// Protected routes - Create is now available to all authenticated users
+router.post('/', [authJwt.verifyToken], locomotiveController.create);
 router.put('/:id', [authJwt.verifyToken, authJwt.isAdmin], locomotiveController.update);
 router.delete('/:id', [authJwt.verifyToken, authJwt.isAdmin], locomotiveController.deleteOne);
 

@@ -141,18 +141,21 @@ export const deleteOne = async (req, res) => {
 // Vote on sensus
 export const vote = async (req, res) => {
     try {
-        const { tipe_vote } = req.body; // 'Valid' or 'Invalid'
+        const { tipe_vote } = req.body; // Accept 'valid'/'invalid' or 'Valid'/'Invalid'
 
-        if (!['Valid', 'Invalid'].includes(tipe_vote)) {
+        // Normalize to capitalized format
+        const normalizedVote = tipe_vote.charAt(0).toUpperCase() + tipe_vote.slice(1).toLowerCase();
+
+        if (!['Valid', 'Invalid'].includes(normalizedVote)) {
             return res.status(400).send({
-                message: 'Invalid vote type. Use Valid or Invalid'
+                message: 'Invalid vote type. Use valid or invalid'
             });
         }
 
         const voteData = {
             sensus_id: req.params.id,
             user_id: req.userId,
-            tipe_vote
+            tipe_vote: normalizedVote  // Store as 'Valid' or 'Invalid'
         };
 
         await Vote.createOrUpdate(voteData);
